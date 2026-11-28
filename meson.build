@@ -1,5 +1,5 @@
 project('libaudvd', 'c',
-  version : '0.2.0',
+  version : '0.3.0',
   license : 'LGPL-2.1-or-later',
   meson_version : '>= 0.60.0',
   default_options : ['c_std=c99', 'warning_level=2', 'buildtype=debugoptimized'])

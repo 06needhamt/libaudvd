@@ -18,7 +18,8 @@
  * parameters) can be used on one disc.
  *
  * Downmix table 1: L -> L and R -> R at 0 dB, Ls -> L and Rs -> R at -6 dB,
- * C -> L and R at -3 dB, LFE and S muted.
+ * C -> L and R at -3 dB, LFE muted. S, which shares the Ls slot, goes to L
+ * at -6 dB.
  *
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
@@ -299,8 +300,8 @@ static int parse_track(char *arg, track_spec *t)
 int main(int argc, char **argv)
 {
     static const uint8_t dm1[16] = {
-        /* L      R      Ls     Rs     C      LFE */
-        0x00, 0xff, 0xff, 0x00, 0x1e, 0xff, 0xff, 0x1e, 0x0f, 0x0f, 0xff, 0xff,
+        /* L      R      C      Ls/S   Rs     LFE */
+        0x00, 0xff, 0xff, 0x00, 0x0f, 0x0f, 0x1e, 0xff, 0xff, 0x1e, 0xff, 0xff,
     };
     synth_disc s;
     track_spec tracks[SYNTH_MAX_TRACKS];
