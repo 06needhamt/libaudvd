@@ -161,13 +161,21 @@ typedef struct audvd_audio_attr {
 #define AUDVD_DOWNMIX_MUTE 0xff
 
 /**
- * One ATS_DM_COEFT downmix coefficient table: how each source channel
- * (stream order, see audvd_channel_layout) feeds the stereo output.
+ * One ATS_DM_COEFT downmix coefficient table: how each source speaker
+ * feeds the stereo output. The table is indexed by slot, and each slot
+ * belongs to a speaker, whatever the channel assignment:
+ * L, R, C, Ls (or S), Rs, LFE. Use audvd_downmix_slot() to find a stream
+ * channel's slot; slots of speakers the stream lacks are unused.
  */
 typedef struct audvd_downmix {
-    uint8_t gain_code[AUDVD_DOWNMIX_CHANNELS][2]; /**< [ch][0=L, 1=R]   */
+    uint8_t gain_code[AUDVD_DOWNMIX_CHANNELS][2]; /**< [slot][0=L, 1=R] */
     float   gain[AUDVD_DOWNMIX_CHANNELS][2];      /**< linear, 0 = mute */
 } audvd_downmix;
+
+/**
+ * @return the downmix table slot of a speaker (0..5), or AUDVD_ERR_RANGE.
+ */
+AUDVD_API int audvd_downmix_slot(audvd_speaker speaker);
 
 /**
  * Convert a downmix gain code to an attenuation in dB (<= 0).

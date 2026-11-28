@@ -52,7 +52,7 @@ header (u16 title count, u16 last byte), then 14-byte entries:
 | 4 | 4 | title length, 90 kHz | disc |
 | 8 | 1 | ATS number (VTS number for an AVTT) | disc |
 | 9 | 1 | title number within the ATS / VTS | disc |
-| 10 | 4 | a sector address, meaning unclear (not used) | guess |
+| 10 | 4 | start sector of the title's ATS (dvda-author writes it as "pointer to ATSI"; not used) | guess |
 
 The group is first taken from the low nibble of the type byte. It is
 then replaced by the SAMG's group for the title's first track whenever
@@ -95,7 +95,8 @@ times.
 | 0x180 | 16×18 | downmix coefficient tables (ATS_DM_COEFT) | libdvdread, patent |
 
 **Audio attribute (16 bytes):**
-- byte 0 is the coding mode: 0x01 = MLP [disc]. 0x00 = LPCM [guess].
+- byte 0 is the coding mode: 0x01 = MLP [disc]. 0x00 = LPCM
+  [dvda-author: its LPCM discs write 0x00].
   The disc's 24/96 5.1 attribute uses 0x01, and that format only fits
   the bitrate if it is MLP.
 - byte 2 is quantization, byte 3 is sampling frequency, and byte 4 is
@@ -113,11 +114,29 @@ gain-code pairs, one per source channel slot [libdvdread].
   0xC9..0xFE drop 0.4 dB per step below −40 dB. 0xFF mutes.
   libdvdread's text says −61.8 dB at 0xFE, but the stated steps give
   −61.6 dB; libaudvd follows the steps.
-- **Slot order:** libdvdread describes it as "stream order with LFE
-  last", but its own 5.1 example (L R C Ls Rs LFE) does not match the
-  5.1 stream order (L R Ls Rs C LFE). libaudvd maps slot n to stream
-  channel n. **This needs checking against a disc that has valid
-  tables**; the reference disc has them all zero and marks them invalid.
+- **Slot order:** each slot belongs to a fixed speaker, whatever the
+  channel assignment: **L, R, C, Ls (or S), Rs, LFE**, then 2 unused
+  slots. Slots of speakers the stream lacks are unused.
+  `audvd_downmix_slot()` maps a speaker to its slot. Sources:
+  - dvda-author's ATSI writer (`src/atsi2.c`) names the slots this way,
+    and a disc authored with distinct per-channel coefficients put them
+    in exactly that order. Its built-in default table (L→L, R→R, both
+    outputs, L, R, both, at −6/−6/−9/−12/−12/−15 dB) only makes sense in
+    that order.
+  - libdvdread's 5.1 example (L R C Ls Rs LFE) agrees.
+  - libdvdread's text ("stream order with LFE last") gives the same
+    order for the 6-channel assignment 12 (stream order L R C LFE Ls Rs),
+    but a different one for assignments 18–20 (C after the surrounds)
+    and for layouts with absent speakers (compacted). Those cases are
+    still unconfirmed by a commercial disc; the fixed-speaker reading is
+    the one an authoring tool implements. Before version 0.3.0, libaudvd
+    documented stream order, which put the LFE's coefficients on Rs (and
+    shifted Ls/Rs) for assignment 12.
+- **Gain scale cross-check:** dvda-author converts dB to codes at about
+  0.207 dB per code (0x1E = −6.2 dB, 0xC1 = −40 dB; its comments list
+  each band). libaudvd follows libdvdread's exact 0.2 dB steps. The two
+  differ by up to about 1 dB near −40 dB, which matters little for a
+  downmix. A commercial disc with known coefficients would settle it.
 - **Phase:** no phase or polarity bits are documented, so the API
   exposes none.
 

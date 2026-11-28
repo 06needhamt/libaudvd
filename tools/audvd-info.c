@@ -242,9 +242,10 @@ int main(int argc, char **argv)
             audvd_downmix dm;
             if (audvd_get_downmix(disc, n, t, &dm) < 0 || !downmix_used(&dm))
                 continue;
+            static const char *const slot_names[6] = { "L", "R", "C", "Ls", "Rs", "LFE" };
             printf("  downmix %d:", t);
             for (int c = 0; c < 6; c++)
-                printf(" [%.3f %.3f]", dm.gain[c][0], dm.gain[c][1]);
+                printf(" %s[%.3f %.3f]", slot_names[c], dm.gain[c][0], dm.gain[c][1]);
             printf("\n");
         }
     }

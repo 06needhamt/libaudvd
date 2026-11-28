@@ -108,6 +108,20 @@ void audvd_decode_attr_bytes(uint8_t quant, uint8_t rate, uint8_t ca,
     audvd_channel_assignment_layout(ca, &attr->layout);
 }
 
+int audvd_downmix_slot(audvd_speaker speaker)
+{
+    switch (speaker) {
+    case AUDVD_SPK_L:   return 0;
+    case AUDVD_SPK_R:   return 1;
+    case AUDVD_SPK_C:   return 2;
+    case AUDVD_SPK_LS:
+    case AUDVD_SPK_S:   return 3;
+    case AUDVD_SPK_RS:  return 4;
+    case AUDVD_SPK_LFE: return 5;
+    }
+    return AUDVD_ERR_RANGE;
+}
+
 double audvd_downmix_code_to_db(uint8_t code)
 {
     if (code == AUDVD_DOWNMIX_MUTE)

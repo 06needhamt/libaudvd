@@ -185,6 +185,16 @@ static void test_downmix(void)
     CHECK_NEAR(audvd_downmix_code_to_gain(0x1e), 0.501187, 1e-5);
     CHECK_NEAR(audvd_downmix_code_to_gain(0xff), 0.0, 1e-12);
 
+    /* downmix slots follow speakers, not stream order */
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_L), 0);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_R), 1);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_C), 2);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_LS), 3);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_S), 3);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_RS), 4);
+    CHECK_EQ(audvd_downmix_slot(AUDVD_SPK_LFE), 5);
+    CHECK_EQ(audvd_downmix_slot((audvd_speaker)42), AUDVD_ERR_RANGE);
+
     synth_default(&s);
     d = open_synth(&s, &root, 0, &ret);
     CHECK_EQ(ret, AUDVD_OK);
